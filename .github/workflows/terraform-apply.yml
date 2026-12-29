@@ -1,21 +1,24 @@
 name: Deploy Infrastructure with Terraform 
-
+# Triggers to make the workflow run 
 on:
+  # run workflow when code is pushed to the main branch
   push:
     branches:
       - main
-  workflow_dispatch:
+  # Manually trigger workflow in GitHub website
+  workflow_dispatch:        # Enables the manual "Run workflow" button 
 
-permissions:
+#What is gitub actions allowd to do to the repo? (read contents only)
+permissions:                
   contents: read
 
-jobs:
-  plan:
-    name: Terraform Plan
-    runs-on: ubuntu-24.04
+jobs:                       
+  plan:                     # Job ID 
+    name: Terraform Plan    # Human-readable job name 
+    runs-on: ubuntu-24.04   # Virtual machine OS forthe runner
 
     steps:
-      - name: Checkout
+      - name: Checkout      
         uses: actions/checkout@v7
 
       - name: Configure AWS Credentials
@@ -50,10 +53,12 @@ jobs:
             tfplan
             .terraform.lock.hcl
           retention-days: 1
-
+  ########### Ideally actions makes a PR for manual approval ############
+  # deploy our infrastructure with terraform
   apply:
     name: Terraform Apply
     runs-on: ubuntu-24.04
+    # Don't run this job in parallel with the plan job, wait for it to finish first
     needs: plan
 
     steps:
@@ -71,7 +76,8 @@ jobs:
         uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: latest
-
+      
+      # Download the plan artifact from the previous job
       - name: Download Plan
         uses: actions/download-artifact@v7
         with:
